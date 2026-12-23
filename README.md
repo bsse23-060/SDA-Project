@@ -41,3 +41,9 @@ Tests cover rejected logins, token validation, failed mutations, billing and dem
 No sample passwords or credential values are published in this README. Existing historic configuration should be reviewed, any exposed credentials rotated, and private configuration supplied through environment variables before deploying backend services.
 
 Original architecture and coursework source remain in the repository.
+
+### Quality note (December 2026)
+
+Record actions have contextual accessible names and retain keyboard focus; billing is disabled when no active fictional patient exists. Regression checks cover archived-patient billing and totals. This does not verify the security of a real clinical deployment; use only synthetic data.
+
+Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.
