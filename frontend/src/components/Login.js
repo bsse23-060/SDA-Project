@@ -5,11 +5,10 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/AuthStyles.css';
 
 const Login = () => {
-  const [email, setEmail] = useState('testuser@test.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [fallbackMessage, setFallbackMessage] = useState(null);
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -17,14 +16,10 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setFallbackMessage(null);
 
     const result = await login(email, password);
     
     if (result.success) {
-      if (result.error) {
-        setFallbackMessage(result.error);
-      }
       navigate('/patients');
     } else {
       setError(result.error || 'Login failed');
@@ -42,7 +37,6 @@ const Login = () => {
         <h2>Authentication System</h2>
         
         {error && <div className="error-message">{error}</div>}
-        {fallbackMessage && <div className="fallback-message">{fallbackMessage}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

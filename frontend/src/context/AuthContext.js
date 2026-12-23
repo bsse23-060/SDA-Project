@@ -7,16 +7,20 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [usingFallback, setUsingFallback] = useState(false);
 
   useEffect(() => {
-    // Check if user is already authenticated on mount
+    let active = true;
     const storedToken = authService.getToken();
-    if (storedToken) {
-      setToken(storedToken);
-      setIsAuthenticated(true);
+    async function restore() {
+      try {
+        if (storedToken && (await authService.validateToken(storedToken)).valid && active) {
+          setToken(storedToken);
+          setIsAuthenticated(true);
+        }
+      } finally { if (active) setLoading(false); }
     }
-    setLoading(false);
+    restore();
+    return () => { active = false; };
   }, []);
 
   const login = async (email, password) => {
@@ -25,7 +29,6 @@ export const AuthProvider = ({ children }) => {
       if (result.success) {
         setToken(result.token);
         setIsAuthenticated(true);
-        setUsingFallback(result.isUsingFallback);
         return { success: true, error: result.error };
       }
       return { success: false, error: result.error };
@@ -38,7 +41,6 @@ export const AuthProvider = ({ children }) => {
     authService.logout();
     setToken(null);
     setIsAuthenticated(false);
-    setUsingFallback(false);
   };
 
   return (
@@ -47,7 +49,6 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated,
         token,
         loading,
-        usingFallback,
         login,
         logout,
       }}

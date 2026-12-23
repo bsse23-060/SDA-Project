@@ -62,8 +62,9 @@ const BillingManagement = () => {
     if (result.data) {
       setBills(bills.map((b) => (b.id === billId ? result.data : b)));
       setEditingBill(null);
+      setShowForm(false);
     } else {
-      setError('Failed to update bill');
+      setError(result.error || 'Failed to update bill');
     }
   };
 
@@ -88,12 +89,8 @@ const BillingManagement = () => {
     ? bills 
     : bills.filter(b => b.status === filterStatus);
 
-  const stats = {
-    total: bills.reduce((sum, b) => sum + (b.amount || 0), 0),
-    pending: billingService.getTotalByStatus('pending'),
-    paid: billingService.getTotalByStatus('paid'),
-    overdue: billingService.getTotalByStatus('overdue'),
-  };
+  const totalFor = status => bills.filter(b => !status || b.status === status).reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+  const stats = { total: totalFor(), pending: totalFor('pending'), paid: totalFor('paid'), overdue: totalFor('overdue') };
 
   const handleLogout = () => {
     logout();

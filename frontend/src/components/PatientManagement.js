@@ -57,8 +57,9 @@ const PatientManagement = () => {
         patients.map((p) => (p.id === patientId ? result.data : p))
       );
       setEditingPatient(null);
+      setShowForm(false);
     } else {
-      setError('Failed to update patient');
+      setError(result.error || 'Failed to update patient');
     }
   };
 
