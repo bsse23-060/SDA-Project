@@ -1,6 +1,6 @@
 import {newStore} from './model.mjs';
 const $=id=>document.getElementById(id);
-let store=newStore();
+const store=newStore();
 const dollars=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 const button=(label,record,kind,func,fallback)=>{
   const b=document.createElement('button');
@@ -21,6 +21,7 @@ function action(fn,focus){
   }
 }
 function render(){
+  $('undo').disabled=!store.canUndo();
   const prior=$('patientId').value,p=store.patients(),b=store.bills(),totals=store.totals();
   $('patientsCount').textContent=p.length;$('pending').textContent=dollars(totals.pending);$('paid').textContent=dollars(totals.paid);
   $('patients').replaceChildren();$('bills').replaceChildren();$('patientId').replaceChildren();
@@ -47,6 +48,9 @@ function render(){
   $('patientId').disabled=noPatient;$('amount').disabled=noPatient;$('addBill').disabled=noPatient;
 }
 $('newPatient').addEventListener('click',()=>action(()=>store.addPatient()));
-$('reset').addEventListener('click',()=>action(()=>store=newStore()));
+$('reset').addEventListener('click',()=>action(()=>{store.reset();$('amount').value='25';}));
+$('sample').addEventListener('click',()=>action(()=>{store.loadExample();$('amount').value='25';}));
+$('undo').addEventListener('click',()=>{action(()=>store.undo());$('newPatient').focus();});
 $('bill').addEventListener('submit',e=>{e.preventDefault();action(()=>store.addBill($('patientId').value,Number($('amount').value)));});
-store.addPatient();render();
+store.addPatient(); // The initial welcome state is intentionally undoable.
+render();
