@@ -16,3 +16,16 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node --test tests/*.test.mjs
       - run: npm run build
+  browser-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0
+      - name: Exercise fictional billing in the runner's Chrome
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
+        run: python tests/browser_smoke.py

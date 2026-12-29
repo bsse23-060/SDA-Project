@@ -46,6 +46,8 @@ Original architecture and coursework source remain in the repository.
 
 Record actions have contextual accessible names and retain keyboard focus; billing is disabled when no active fictional patient exists. Regression checks cover archived-patient billing and totals. This does not verify the security of a real clinical deployment; use only synthetic data.
 
-Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.
+The mobile-browser regression runs in CI. To run it locally: `python -m pip install playwright==1.62.0`, `python -m playwright install chromium`, then `python tests/browser_smoke.py`.
 
 The browser lab now loads a fixed fictional example with three synthetic records, paid and pending balances, and one archived record. Undo restores the previous in-memory record state, including after sample load or reset, and failed mutations do not overwrite the undo checkpoint. The sample never contains real patient data or calls the backend. Local mobile regression includes the example totals and undo/reset workflow.
+
+Bill drafts belong to one explicitly selected fictional patient. Archiving or removing that patient, switching patients, loading the example, resetting, or undoing a record change clears the draft. Other record edits preserve it; a saved bill clears the amount to prevent accidental repeat submission.
