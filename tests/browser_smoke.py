@@ -22,6 +22,8 @@ def run():
             launch = {'headless': True}
             if os.getenv('PLAYWRIGHT_CHANNEL'):
                 launch['channel'] = os.environ['PLAYWRIGHT_CHANNEL']
+            if os.getenv('CHROMIUM_PATH'):
+                launch['executable_path'] = os.environ['CHROMIUM_PATH']
             browser = p.chromium.launch(**launch)
             page = browser.new_page(viewport={'width': 390, 'height': 844})
             errors = []
@@ -43,6 +45,18 @@ def run():
             page.get_by_role('button',name='Remove B-001').focus()
             page.keyboard.press('Enter')
             expect(page.locator('#addBill')).to_be_focused()
+            page.get_by_role('button',name='Undo last change').click()
+            expect(page.locator('#paid')).to_have_text('$37.25')
+            page.get_by_role('button',name='Load example records').click()
+            expect(page.locator('#patientsCount')).to_have_text('3')
+            expect(page.locator('#pending')).to_have_text('$175.00')
+            expect(page.locator('#paid')).to_have_text('$37.75')
+            page.get_by_role('button',name='Reset demo').click()
+            expect(page.locator('#patientsCount')).to_have_text('0')
+            page.get_by_role('button',name='Undo last change').click()
+            expect(page.locator('#patientsCount')).to_have_text('3')
+            expect(page.locator('#paid')).to_have_text('$37.75')
+            expect(page.locator('#undo')).to_be_disabled()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert not errors, errors
             browser.close()
